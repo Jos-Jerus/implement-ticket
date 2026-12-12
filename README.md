@@ -1,20 +1,24 @@
 # implement-ticket
 
-A Claude Code plugin that provides an end-to-end Jira ticket implementation workflow.
+A Claude Code plugin that takes a Jira ticket from backlog to draft PR.
 
 ## What it does
 
 When you say `/implement-ticket PROJ-1234`, Claude:
 
-1. Reads the Jira ticket (via `acli`, Jira MCP, or REST API)
+1. Reads the Jira ticket (via `acli`, Jira MCP, or pasted by you)
 2. Transitions it to "In Progress"
-3. Locates the right repo and loads its system doc
-4. Plans the implementation (with your approval)
-5. Writes code and tests
-6. Runs validation (`make validate-all`)
-7. Commits with Conventional Commits + DCO sign-off
-8. Pushes to your fork and opens a draft PR
-9. Monitors CI until green
+3. Finds the target repo (from the ticket, the working directory, or by asking)
+4. **Learns the repo's conventions from the repo itself:**
+   - Validation command — from Makefile targets, CI workflows, or `package.json` scripts
+   - Commit format — from git history (ticket prefixes, Conventional Commits, DCO sign-offs)
+   - Branch naming and push target — from remotes and recent branches
+5. Plans the implementation (with your approval)
+6. Writes code and tests
+7. Runs the discovered validation command
+8. Commits in the repo's own format
+9. Pushes and opens a draft PR
+10. Monitors CI until green
 
 ## Install
 
@@ -22,56 +26,28 @@ When you say `/implement-ticket PROJ-1234`, Claude:
 claude plugin install github:kubev2v/implement-ticket-plugin
 ```
 
-## Configuration
+## No configuration required
 
-The plugin reads project-specific values from your project. No configuration is strictly required, but you get the most out of it when your project provides:
+The plugin does not require `.env`, `CLAUDE.md`, `workspace.yaml`, or any other config file, and behavior is the same when they're missing. Everything it needs is discovered from the repo, and it interviews you only for what the repo can't answer:
 
-### Option A: `workspace.yaml` (recommended)
+| The repo answers | You answer when it can't |
+|---|---|
+| Validation and test commands (Makefile, CI, package.json) | "How should I validate changes here?" |
+| Commit format (last 15 commits) | "I'll follow this format — correct?" |
+| Branch naming, fork remote | "Where should I push — fork or upstream?" |
+| — | Jira project key (for bare ticket numbers) and ticket content (if no Jira access) |
 
-```yaml
-workspace:
-  name: "My Project"
-  jira_project: "MYPROJ"
-  jira_instance: "mycompany.atlassian.net"
-
-  repositories:
-    - name: "org/my-service"
-      source: github
-      description: "Backend service"
-      tags: [default, backend]
-```
-
-### Option B: `.env` file
-
-```bash
-WORK_DIRECTORY=work
-FORK_REMOTE_LOCAL_NAME=fork
-GITHUB_USERNAME=myusername
-ATLASSIAN_SITE=mycompany.atlassian.net
-```
-
-### Option C: `CLAUDE.md` mentions
-
-The plugin scans your `CLAUDE.md` for Jira project keys and repo mappings. If it finds a table routing systems to repos, it uses that.
-
-### Option D: Nothing
-
-The plugin asks you for the Jira project key on first use and reads git remotes to figure out the rest.
+Nothing is ever invented: if the repo is silent on a point, the skill asks rather than guesses.
 
 ## Jira access
 
-The plugin tries these methods in order:
+Tried in order:
 
-1. **Atlassian CLI** (`acli`) — preferred, install from https://developer.atlassian.com/cloud/acli/
+1. **Atlassian CLI** (`acli`) — https://developer.atlassian.com/cloud/acli/guides/install-acli/
 2. **Jira MCP server** — if `mcp__atlassian__*` tools are available
-3. **REST API via curl** — needs `ATLASSIAN_EMAIL` and `ATLASSIAN_API_TOKEN` in `.env`
-
-## Commit format
-
-If your project has `skills/rules/commit-format/SKILL.md`, the plugin follows it. Otherwise it uses Conventional Commits with DCO sign-off.
+3. **Paste** — you paste the ticket summary and description
 
 ## Works best with
 
-- A team workspace repo (see [team-workspace-template](../team-workspace-template/)) that provides system docs, commit rules, and integration setup
-- CodeGraph indexing for fast symbol lookup
 - GitHub CLI (`gh`) for PR creation
+- A team workspace repo (see the [team-workspace-template](../team-workspace-template/)) for shared system docs, commit rules, and a `/setup` skill that interviews the team and writes the config
