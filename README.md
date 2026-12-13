@@ -6,7 +6,7 @@ A Claude Code plugin that takes a Jira ticket from backlog to draft PR.
 
 When you say `/implement-ticket PROJ-1234`, Claude:
 
-1. Reads the Jira ticket (via `acli`, Jira MCP, or pasted by you)
+1. Reads the Jira ticket (via jira-cli, `acli`, or pasted by you)
 2. Transitions it to "In Progress"
 3. Finds the target repo (from the ticket, the working directory, or by asking)
 4. **Learns the repo's conventions from the repo itself:**
@@ -22,9 +22,29 @@ When you say `/implement-ticket PROJ-1234`, Claude:
 
 ## Install
 
+One command, works for Claude Code, Codex, OpenCode, and Cursor — the installer detects which agents you have and installs the skill for each:
+
 ```bash
-claude plugin install github:kubev2v/implement-ticket-plugin
+curl -fsSL https://raw.githubusercontent.com/Jos-Jerus/implement-ticket/main/install.sh | bash
 ```
+
+Prefer to review first? Clone and run locally:
+
+```bash
+git clone https://github.com/Jos-Jerus/implement-ticket.git
+cd implement-ticket && bash install.sh
+```
+
+Manual install (any agent): copy `SKILL.md` to your agent's skills directory, e.g.:
+
+| Agent | Skills directory |
+|-------|-----------------|
+| Claude Code | `~/.claude/skills/implement-ticket/SKILL.md` |
+| Codex | `~/.codex/skills/implement-ticket/SKILL.md` |
+| OpenCode | `~/.config/opencode/skill/implement-ticket/SKILL.md` |
+| Cursor | `~/.cursor/skills/implement-ticket/SKILL.md` |
+
+Then run `/implement-ticket PROJ-1234` from any repo.
 
 ## No configuration required
 
@@ -41,10 +61,10 @@ Nothing is ever invented: if the repo is silent on a point, the skill asks rathe
 
 ## Jira access
 
-Tried in order:
+Tried in order — MCP servers and other methods are never used:
 
-1. **Atlassian CLI** (`acli`) — https://developer.atlassian.com/cloud/acli/guides/install-acli/
-2. **Jira MCP server** — if `mcp__atlassian__*` tools are available
+1. **jira-cli** (`jira`) — [ankitpokhrel/jira-cli](https://github.com/ankitpokhrel/jira-cli)
+2. **Atlassian CLI** (`acli`) — https://developer.atlassian.com/cloud/acli/guides/install-acli/
 3. **Paste** — you paste the ticket summary and description
 
 ## Works best with

@@ -10,7 +10,7 @@ description: |
   'work on ticket', or any message indicating intent to implement a Jira issue.
 user_invocable: true
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Implement Ticket
@@ -35,24 +35,29 @@ Which Jira ticket should I work on?
 
 ## Step 2: Read the ticket
 
-Try these in order, stop at the first that works:
+Try these in order, stop at the first that works. Never use MCP servers or other methods:
 
-### Method A: Atlassian CLI
+### Method A: jira-cli (`jira`)
+
+Preferred. jira-cli is [ankitpokhrel/jira-cli](https://github.com/ankitpokhrel/jira-cli), installed as `jira`.
+
+```bash
+# Details plus recent comments
+jira issue view PROJ-1234 --comments 5
+```
+
+Always read comments: they hold clarifications, scope changes, and implementation hints. Add `--plain` if the output formatting gets in the way.
+
+### Method B: Atlassian CLI (`acli`)
 
 ```bash
 acli jira workitem view PROJ-1234
 acli jira workitem comment list --key PROJ-1234
 ```
 
-Always read comments: they hold clarifications, scope changes, and implementation hints.
-
-### Method B: Jira MCP
-
-Use `mcp__atlassian__getJiraIssue` with the ticket key (comments are included).
-
 ### Method C: Ask the user
 
-No tool works? Do not guess. Ask:
+No CLI works? Do not guess. Ask:
 
 ```
 I can't access Jira from here. Paste the ticket summary, description,
@@ -78,10 +83,11 @@ Key points from comments:
 
 Ask: `Ready to proceed with implementation?` Wait for confirmation.
 
-Once confirmed, transition the ticket:
+Once confirmed, transition the ticket. Try jira-cli first, then acli:
 
 ```bash
-acli jira workitem transition PROJ-1234 "In Progress"
+jira issue move PROJ-1234 "In Progress"    # jira-cli (preferred)
+acli jira workitem transition PROJ-1234 "In Progress"   # fallback
 ```
 
 If the transition fails (unknown state name, no CLI, no permission), tell the user to move it manually and continue. Never block on this.

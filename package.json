@@ -1,7 +1,7 @@
 {
   "name": "implement-ticket",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "End-to-end Jira ticket implementation workflow for Claude Code: read ticket, plan, code, test, validate, commit, open PR.",
   "license": "Apache-2.0",
   "keywords": ["pi-package"],

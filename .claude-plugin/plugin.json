@@ -1,12 +1,23 @@
 {
   "name": "implement-ticket",
   "description": "End-to-end Jira ticket implementation workflow for Claude Code: read ticket, plan, code, test, validate, commit, open PR.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
-    "name": "Assisted Migration Team",
-    "url": "https://github.com/kubev2v"
+    "name": "Yossi Jacobi",
+    "url": "https://github.com/Jos-Jerus"
   },
   "license": "Apache-2.0",
-  "keywords": ["jira", "workflow", "implement", "ticket", "PR", "git"],
-  "skills": ["./"]
+  "keywords": [
+    "jira",
+    "workflow",
+    "implement",
+    "ticket",
+    "PR",
+    "git"
+  ],
+  "skills": [
+    "./"
+  ],
+  "homepage": "https://github.com/Jos-Jerus/implement-ticket",
+  "repository": "https://github.com/Jos-Jerus/implement-ticket"
 }
