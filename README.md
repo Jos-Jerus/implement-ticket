@@ -22,7 +22,7 @@ When you say `/implement-ticket PROJ-1234`, Claude:
 
 ## Install
 
-One command, works for Claude Code, Codex, OpenCode, and Cursor — the installer detects which agents you have and installs the skill for each:
+One command installs the skill for every agent the installer detects (Claude Code, Codex, OpenCode, Cursor). It also installs into `CLAUDE_CONFIG_DIR` and `CODEX_HOME` when you've set them:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Jos-Jerus/implement-ticket/main/install.sh | bash
@@ -35,16 +35,20 @@ git clone https://github.com/Jos-Jerus/implement-ticket.git
 cd implement-ticket && bash install.sh
 ```
 
-Manual install (any agent): copy `SKILL.md` to your agent's skills directory, e.g.:
+Manual install: copy `SKILL.md` to your agent's skills directory, then invoke it as that agent expects:
 
-| Agent | Skills directory |
-|-------|-----------------|
-| Claude Code | `~/.claude/skills/implement-ticket/SKILL.md` |
-| Codex | `~/.codex/skills/implement-ticket/SKILL.md` |
-| OpenCode | `~/.config/opencode/skill/implement-ticket/SKILL.md` |
-| Cursor | `~/.cursor/skills/implement-ticket/SKILL.md` |
+| Agent | Skills directory | How to invoke |
+|-------|-----------------|---------------|
+| Claude Code | `$CLAUDE_CONFIG_DIR/skills/implement-ticket/SKILL.md` (falls back to `~/.claude/skills/...`) | type `/implement-ticket PROJ-1234` |
+| Cursor | `~/.cursor/skills/implement-ticket/SKILL.md` | type `/implement-ticket PROJ-1234` |
+| OpenCode | `~/.config/opencode/skill/implement-ticket/SKILL.md` | type `/implement-ticket PROJ-1234` |
+| Codex | `$CODEX_HOME/skills/implement-ticket/SKILL.md` (default `~/.codex`) | say `implement ticket PROJ-1234` — Codex loads skills by description, not as a `/` command |
 
-Then run `/implement-ticket PROJ-1234` from any repo.
+**Claude Code note:** if you set `CLAUDE_CONFIG_DIR` (for example a separate `~/.claude-enmaas`), the skill must live under *that* directory's `skills/`, not just `~/.claude/skills/`. The installer handles this automatically; a manual copy must go in the right one.
+
+**Codex note:** Codex does not list skills in its `/` menu. After installing, start a new turn (or restart Codex) and describe the task — "implement ticket PROJ-1234" — and it picks up the skill.
+
+Skills load at startup, so restart the agent (or start a new session) after installing.
 
 ## No configuration required
 
