@@ -35,18 +35,20 @@ git clone https://github.com/Jos-Jerus/implement-ticket.git
 cd implement-ticket && bash install.sh
 ```
 
-Manual install: copy `SKILL.md` to your agent's skills directory, then invoke it as that agent expects:
+Manual install: copy `SKILL.md` to your agent's skills directory, then invoke it as that agent expects. **Invocation differs per agent** — this is the part that trips people up:
 
-| Agent | Skills directory | How to invoke |
-|-------|-----------------|---------------|
-| Claude Code | `$CLAUDE_CONFIG_DIR/skills/implement-ticket/SKILL.md` (falls back to `~/.claude/skills/...`) | type `/implement-ticket PROJ-1234` |
+| Agent | Where the skill goes | How to invoke |
+|-------|---------------------|---------------|
+| Claude Code | `$CLAUDE_CONFIG_DIR/skills/implement-ticket/SKILL.md`, else `~/.claude/skills/...` | type `/implement-ticket PROJ-1234` |
 | Cursor | `~/.cursor/skills/implement-ticket/SKILL.md` | type `/implement-ticket PROJ-1234` |
-| OpenCode | `~/.config/opencode/skill/implement-ticket/SKILL.md` | type `/implement-ticket PROJ-1234` |
-| Codex | `$CODEX_HOME/skills/implement-ticket/SKILL.md` (default `~/.codex`) | say `implement ticket PROJ-1234` — Codex loads skills by description, not as a `/` command |
+| OpenCode | `~/.config/opencode/skills/implement-ticket/SKILL.md` (plural `skills/`) | `@implement-ticket`, or add a command (below) for `/implement-ticket` |
+| Codex | `~/.agents/skills/implement-ticket/SKILL.md` (and/or `$CODEX_HOME/skills/...`) | type `$implement-ticket` (dollar-sign), or `/skills` to pick — **not** `/implement-ticket` |
 
-**Claude Code note:** if you set `CLAUDE_CONFIG_DIR` (for example a separate `~/.claude-enmaas`), the skill must live under *that* directory's `skills/`, not just `~/.claude/skills/`. The installer handles this automatically; a manual copy must go in the right one.
+**Codex:** skills are invoked with `$name` or the `/skills` picker, never a plain `/name`. Codex's canonical scan path is `~/.agents/skills` (the installer also writes `$CODEX_HOME/skills` to cover the bundled build). Adding an `agents/openai.yaml` manifest gives it a display name in the `$`-mention list; the installer writes one.
 
-**Codex note:** Codex does not list skills in its `/` menu. After installing, start a new turn (or restart Codex) and describe the task — "implement ticket PROJ-1234" — and it picks up the skill.
+**Claude Code:** if you set `CLAUDE_CONFIG_DIR` (e.g. a separate `~/.claude-enmaas`), the skill must live under *that* directory's `skills/`, not just `~/.claude/skills/`. The installer writes every `CLAUDE_CONFIG_DIR` entry plus the default.
+
+**OpenCode:** the skills directory is plural `skills/` (singular `skill/` is ignored). Skills are `@`-mentioned or auto-loaded; to type `/implement-ticket`, the installer also drops a command at `~/.config/opencode/commands/implement-ticket.md`.
 
 Skills load at startup, so restart the agent (or start a new session) after installing.
 

@@ -45,18 +45,51 @@ if command -v claude >/dev/null 2>&1 || [ -d "$HOME/.claude" ] || [ -n "${CLAUDE
   done
 fi
 
-# Codex CLI — $CODEX_HOME/skills (default ~/.codex). Codex invokes skills by
-# description, not as a typed /command, so it won't appear in the / menu.
+# Writes the Codex agents/openai.yaml manifest so the skill shows in the
+# $-mention picker with a display name (matches Codex's built-in skills).
+write_codex_manifest() { # skill-dir
+  mkdir -p "$1/agents"
+  cat > "$1/agents/openai.yaml" <<'YAML'
+interface:
+  display_name: "Implement Ticket"
+  short_description: "Take a Jira ticket to a draft PR"
+policy:
+  allow_implicit_invocation: true
+YAML
+}
+
+# Codex — official scan path is $HOME/.agents/skills; the bundled installer
+# also uses $CODEX_HOME/skills. Install to both so any build finds it. Codex
+# invokes skills with $name (or the /skills picker), not /name.
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 CODEX_INSTALLED=0
-if command -v codex >/dev/null 2>&1 || [ -d "$CODEX_HOME" ]; then
-  install_to "Codex" "$CODEX_HOME/skills/$SKILL_NAME"
+if command -v codex >/dev/null 2>&1 || [ -d "$CODEX_HOME" ] || [ -d "$HOME/.agents/skills" ]; then
+  for d in "$HOME/.agents/skills/$SKILL_NAME" "$CODEX_HOME/skills/$SKILL_NAME"; do
+    install_to "Codex" "$d"
+    write_codex_manifest "$d"
+  done
   CODEX_INSTALLED=1
 fi
 
-# OpenCode
+# OpenCode — skills live in the PLURAL skills/ dir and are invoked by @mention
+# or auto-loaded. For a typed /implement-ticket, OpenCode needs a command file.
+OPENCODE_INSTALLED=0
 if command -v opencode >/dev/null 2>&1 || [ -d "$XDG_CONFIG_HOME/opencode" ]; then
-  install_to "OpenCode" "$XDG_CONFIG_HOME/opencode/skill/$SKILL_NAME"
+  install_to "OpenCode" "$XDG_CONFIG_HOME/opencode/skills/$SKILL_NAME"
+  mkdir -p "$XDG_CONFIG_HOME/opencode/commands"
+  cat > "$XDG_CONFIG_HOME/opencode/commands/$SKILL_NAME.md" <<'MD'
+---
+description: "Implement a Jira ticket end to end: read, plan, code, test, validate, commit, open a draft PR."
+---
+Run the implement-ticket workflow for ticket: $ARGUMENTS
+
+Use the implement-ticket skill: read the ticket (jira-cli first, then acli,
+else ask me to paste it), find the target repo, learn its validation command
+and commit format from the repo itself, plan with me, then implement, test,
+validate, commit, push, and open a draft PR.
+MD
+  echo "installed for OpenCode command: $XDG_CONFIG_HOME/opencode/commands/$SKILL_NAME.md"
+  OPENCODE_INSTALLED=1
 fi
 
 # Cursor
@@ -76,9 +109,11 @@ if [ "$INSTALLED" -eq 0 ]; then
 fi
 
 echo
-echo "done ($INSTALLED location(s))."
-echo "  Claude Code / Cursor / OpenCode: type  /implement-ticket PROJ-1234"
+echo "done ($INSTALLED location(s)). Restart the agent (or start a new session) so it loads."
+echo "  Claude Code / Cursor: type  /$SKILL_NAME PROJ-1234"
+if [ "$OPENCODE_INSTALLED" -eq 1 ]; then
+  echo "  OpenCode: type  /$SKILL_NAME PROJ-1234   (or @$SKILL_NAME to load the skill)"
+fi
 if [ "$CODEX_INSTALLED" -eq 1 ]; then
-  echo "  Codex: skills aren't typed with /. Just say: implement ticket PROJ-1234"
-  echo "         (restart Codex or start a new turn so it loads.)"
+  echo "  Codex: type  \$$SKILL_NAME   (dollar-sign, not slash), or /skills to pick"
 fi
